@@ -62,7 +62,7 @@ if (['localhost', '127.0.0.1'].includes(location.hostname)) {
         for (const [name, value] of Object.entries(saved)) {
             document.documentElement.style.setProperty(name, value);
         }
-    } catch (error) { /* storage blocked or broken: just use style.css values */ }
+    } catch (error) { /* storage blocked or broken: just use the tokens.css values */ }
 
     const tweaks = document.createElement('script');
     tweaks.src = 'tweaks.js';

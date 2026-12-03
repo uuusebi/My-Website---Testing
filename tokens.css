@@ -1,0 +1,135 @@
+/* tokens.css: the design tokens (colors, type sizes, shape, motion, layout) as CSS variables.
+   Loaded before style.css on every page. The tweak pane's Save writes new values into this :root. */
+
+
+/* ---------- Tokens ----------
+   Change a value here and it changes everywhere it's used. Visual rules: DESIGN.md. */
+:root {
+    /* Motion */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --speed-med: 0.6s;
+    --speed-slow: 0.9s;
+    --stagger-thumb: 105ms;                      /* TWEAK: delay between each Work thumbnail's fade-in */
+
+    /* Page entry: every page fades in through grain + blur */
+    --enter-blur: 28px;                         /* TWEAK: how blurry a page starts */
+    --grain-amount: 0.65;                       /* TWEAK: how strong the grain starts (0 = none, 1 = full) */
+    --enter-duration: 2.4s;                     /* TWEAK: how long the blur and grain take to clear */
+
+    /* Project pages: the handoff from one project to the next */
+    --project-cover-scale: 0.95;                /* TWEAK: how small a project shrinks while the next slides over (1 = no shrink) */
+    --project-cover-dim: 0.4;                   /* TWEAK: how much it fades while covered (0 = none, 1 = fully) */
+
+    /* Home sequence: intro → services → works */
+    --stage-fade: 350;                          /* TWEAK: ms a stage takes to fade out (and the next to fade in) */
+    --intro-hold: 1100;                         /* TWEAK: ms the intro stays after it finishes typing */
+    --service-hold: 800;                       /* TWEAK: ms each service stays highlighted */
+    --works-columns: 6;                         /* TWEAK: columns in the Home works grid */
+    --works-skip: 1;                            /* TWEAK: empty columns after each project (0 = side by side, 1 = every other) */
+    --works-rows: 2;                            /* TWEAK: rows of projects that fit on the first screen */
+    --works-gap: 2rem;                          /* TWEAK: space between columns */
+    --works-row-gap: 3rem;                      /* TWEAK: space between rows */
+    --works-inner-gap: 0.5rem;                  /* TWEAK: space between images of the same project */
+    --works-blur: 12px;                         /* TWEAK: blur on the other projects while one is hovered */
+    --works-label-color: #ffffff;               /* TWEAK: hover title color before blending (white = full inversion) */
+
+    /* Everything below can also be changed live with the tweak pane (tweaks.js, localhost only).
+       The pane's Save button writes new values straight into these lines (tweaks-server.js). */
+
+    /* Work page layout */
+    --work-title-size: 4rem;                    /* TWEAK: big WORK / project title size */
+    --work-title-width: 40rem;                  /* TWEAK: title width */
+    --work-text-width: 22rem;                   /* TWEAK: description width */
+    --work-text-lines: 6;                       /* TWEAK: lines reserved for the description */
+    --work-stage-height: 42vh;                  /* TWEAK: preview height (kept between 240px and 520px) */
+    --work-stage-gap-top: 1rem;                 /* TWEAK: space above the preview */
+    --work-stage-gap-bottom: 5vh;               /* TWEAK: space between the preview and the thumbnails */
+    --work-thumb-size: 8vh;                     /* TWEAK: thumbnail size (kept between 48px and 96px) */
+    --work-thumb-gap: 1.2rem;                   /* TWEAK: space between thumbnails */
+
+    /* Typing speeds (plain numbers in ms: JS reads these) */
+    --hero-start-delay: 300;                    /* TWEAK: wait before the hero intro starts */
+    --hero-title-speed: 20;                     /* TWEAK: ms per letter of the hero name */
+    --hero-intro-speed: 8;                     /* TWEAK: ms per letter of the hero paragraph */
+    --work-typing-delay: 950;                   /* TWEAK: hover rest before a description types */
+    --work-typing-speed: 85;                    /* TWEAK: ms per letter of a Work description */
+    --work-typing-max: 3600;                    /* TWEAK: longest a description may take to type */
+
+    /* Hero and scroll effects */
+    --hero-blur: 14px;                          /* TWEAK: blur at the start of the intro and when scrolled away */
+    --hero-focus-duration: 2.4s;                /* TWEAK: how long the blur-to-sharp intro takes */
+    --hero-scroll-range: 0.7;                   /* TWEAK: scroll distance to fade the hero (share of window height) */
+    --list-preview-size: 200px;              /* TWEAK: Index list view hover preview size */
+    --list-preview-offset: 24px;             /* TWEAK: gap between the cursor and the preview */
+    --list-preview-scale: 0.66;              /* TWEAK: preview's starting scale before it pops in */
+
+    /* Colors */
+    --bg: #ffffff;
+    --text-color-h: #111;                       /* headings and main text */
+    --text-color-p: #838383;                    /* paragraphs */
+    --text-color-muted: #999;                   /* small labels */
+    --text-color-soft: #888;                    /* secondary text in lists */
+    --text-color-project-info-p: #666;
+    --text-color-project-info-h3: #222;
+    --text-color-nav: #111;                     /* nav links at rest: all black */
+    --text-color-nav-hover: #9a9a9a;            /* nav links while hovered: lighter */
+    --line: #e3e3e6;                            /* thin divider lines */
+    --accent: #e0301e;                          /* underline on the previewed project / active filter */
+    --text-color-faint: #c9c9cc;                /* big grey links at rest: contact email, Home CTA */
+    --button-bg: #efefef;                       /* pill buttons at rest (form Submit, audio) */
+    --button-bg-hover: #e2e2e2;                 /* pill buttons while hovered */
+
+    /* Type sizes. The number is the size in rem x 100 (--type-110 = 1.1rem).
+       Kept exactly as they were in style.css; a later milestone can trim the list. */
+    --type-display: clamp(2.2rem, 6vw, 5.5rem); /* hero name, contact email, Home CTA (min, preferred, max) */
+    --type-heading: clamp(1.75rem, 4vw, 2.5rem);/* hero title */
+    --type-fluid: clamp(1rem, 1.2vw, 1.25rem);  /* Home service titles */
+    --type-160: 1.6rem;
+    --type-140: 1.4rem;
+    --type-120: 1.2rem;
+    --type-110: 1.1rem;
+    --type-105: 1.05rem;
+    --type-100: 1rem;
+    --type-95: 0.95rem;
+    --type-90: 0.9rem;
+    --type-85: 0.85rem;
+    --type-80: 0.8rem;
+    --type-75: 0.75rem;
+    --type-65: 0.65rem;
+    --home-progress-toggle-size: 0.9rem;        /* TWEAK: Home section menu triangle size */
+
+    /* Shape */
+    --radius-card: 10px;
+    --radius-panel: 14px;
+    --radius-pill: 999px;
+
+    /* Frosted glass */
+    --glass-bg: rgba(240, 240, 243, 0.55);
+    --glass-blur: blur(14px) saturate(140%);
+    --frost-bg: rgba(255, 255, 255, 0.72);      /* TWEAK: how white the top bar and section menu are (last number = opacity) */
+
+    /* Shadows */
+    --shadow-preview: 0 20px 40px rgba(0, 0, 0, 0.25);/* the List view preview that follows the cursor */
+    /* Neumorphic shadows (not used right now, kept for future use) */
+    --shadow-raised:
+        6px 6px 14px rgba(0, 0, 0, 0.12),
+        -5px -5px 12px rgba(255, 255, 255, 0.8),
+        inset 1px 1px 1px rgba(255, 255, 255, 0.6);
+    --shadow-pressed:
+        inset 2px 2px 5px rgba(0, 0, 0, 0.12),
+        inset -2px -2px 5px rgba(255, 255, 255, 0.9);
+
+    /* Layout */
+    --gutter: 3.5vw;                            /* left and right page padding */
+    --top-space: 5.5rem;                        /* top page padding, room for the nav */
+
+    /* Layers (higher number sits on top) */
+    --z-preview: 400;
+    --z-nav: 500;
+    --z-grain: 900;                             /* entry grain, over the page (pointer-events: none) */
+    --z-tweaks: 1000;                           /* dev tweak pane, above everything */
+
+    /* Tweak pane (dev only, tweaks.js) */
+    --tweaks-bg: rgba(255, 255, 255, 0.82);
+    --tweaks-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+}

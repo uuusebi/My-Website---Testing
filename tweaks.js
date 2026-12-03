@@ -2,9 +2,9 @@
    tweaks.js: dev-only tweak pane (loaded by nav.js on localhost only)
    1. Sections + controls   2. Replay   3. Values + storage
    4. Build the pane        5. Buttons  6. Shift+T shortcut
-   Every slider changes one CSS variable from style.css :root.
+   Every slider changes one CSS variable from tokens.css :root.
    After you pause on a change, the animation it affects replays.
-   Red label = not saved yet. "Save" writes the values into style.css
+   Red label = not saved yet. "Save" writes the values into tokens.css
    (through tweaks-server.js, started by npm run dev) and turns them black.
    On the Index and project pages, "Featured" ticks choose which projects
    show on the Home page; Save writes those into projects.json.
@@ -16,7 +16,7 @@
 
     // ---------- 1. Sections + controls ----------
     // Each section is one part of the site. To add a slider, add a line to a section's
-    // controls AND the variable to style.css :root.
+    // controls AND the variable to tokens.css :root.
     //   pages:  where it's listed first and open ('*' = every page). It's on every page either way.
     //   replay: what replays after a change (see section 2). null = it updates live, nothing to replay.
     //   unit:   what's written into the CSS ('' = a plain number, e.g. ms that JS reads).
@@ -200,7 +200,7 @@
         try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* not saved, still works live */ }
     }
 
-    // "unsaved" = values that differ from what's written in style.css (shown red)
+    // "unsaved" = values that differ from what's written in tokens.css (shown red)
     const unsaved = load(STORE_VALUES, {});
 
     // Featured ticks work the same way, against projects.json
@@ -218,11 +218,11 @@
         return value;
     }
 
-    // What style.css says right now. After a Save, the saved values become the new file values.
+    // What tokens.css says right now. After a Save, the saved values become the new file values.
     const fileValues = {};
     CONTROLS.forEach((c) => { fileValues[c.variable] = stylesheetValue(c.variable); });
 
-    // Red when the value isn't in style.css yet, black when it matches the file
+    // Red when the value isn't in tokens.css yet, black when it matches the file
     function markRow(control) {
         control.row.classList.toggle('unsaved', control.variable in unsaved);
     }
@@ -458,7 +458,7 @@
         }, 1200);
     }
 
-    // Sends the unsaved values to tweaks-server.js, which writes them into style.css :root
+    // Sends the unsaved values to tweaks-server.js, which writes them into tokens.css :root
     async function saveToFile(button) {
         const values = { ...unsaved };
         const featured = { ...unsavedFeatured };

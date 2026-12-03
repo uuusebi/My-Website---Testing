@@ -92,14 +92,40 @@ describe('portfolio site', () => {
         }
     });
 
-    it('only uses tweak pane variables that exist in style.css', () => {
+    it('only uses tweak pane variables that exist in tokens.css', () => {
         const tweaks = fs.readFileSync(path.join(root, 'tweaks.js'), 'utf8');
-        const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+        const css = fs.readFileSync(path.join(root, 'tokens.css'), 'utf8');
         const variables = new Set(tweaks.match(/variable: '(--[\w-]+)'/g).map((m) => m.slice(11, -1)));
 
         assert.ok(variables.size > 0, 'tweaks.js should list its controls');
         for (const name of variables) {
-            assert.ok(css.includes(`${name}:`), `tweaks.js controls ${name}, but style.css never defines it`);
+            assert.ok(css.includes(`${name}:`), `tweaks.js controls ${name}, but tokens.css never defines it`);
+        }
+    });
+
+    it('links tokens.css before style.css on every page', () => {
+        for (const page of ['index.html', 'about.html', 'work.html', 'project.html', 'contact.html']) {
+            const html = fs.readFileSync(path.join(root, page), 'utf8');
+            const tokens = html.indexOf('href="tokens.css"');
+            const style = html.indexOf('href="style.css"');
+
+            assert.ok(tokens !== -1, `${page} should link tokens.css`);
+            assert.ok(style !== -1, `${page} should link style.css`);
+            assert.ok(tokens < style, `${page} should link tokens.css before style.css (style.css uses its variables)`);
+        }
+    });
+
+    it('keeps colors and font sizes in tokens.css, not raw in style.css', () => {
+        const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+        const code = css.replace(/\/\*[\s\S]*?\*\//g, '');              // ignore comments
+
+        assert.ok(!code.includes(':root'), 'style.css should not define :root (the tokens live in tokens.css)');
+
+        const rawColor = code.match(/:\s*[^;{}]*?(#[0-9a-f]{3,8}\b|rgba?\(|hsla?\()/i);
+        assert.equal(rawColor, null, `raw color in style.css: "${rawColor && rawColor[0].trim()}" (add a token in tokens.css)`);
+
+        for (const [, value] of code.matchAll(/font-size:\s*([^;]+);/g)) {
+            assert.ok(/^(var\(|inherit$)/.test(value.trim()), `raw font size in style.css: ${value} (use a --type-… token)`);
         }
     });
 
@@ -110,9 +136,22 @@ describe('portfolio site', () => {
         const result = updateRootValues(css, { '--a': '3rem' });
         assert.equal(result, css.replace('--a: 1rem;', '--a: 3rem;'), 'only the :root value should change');
 
-        assert.throws(() => updateRootValues(css, { '--missing': '1' }), /isn't in style.css/);
+        assert.throws(() => updateRootValues(css, { '--missing': '1' }), /isn't in tokens.css/);
         assert.throws(() => updateRootValues(css, { '--a': '1px; } body { display: none' }), /unsafe value/);
         assert.throws(() => updateRootValues(css, { 'color': 'red' }), /not a variable name/);
+    });
+
+    it('can save every tweak pane value into the real tokens.css', () => {
+        // Runs the save logic on the real file in memory (nothing is written to disk)
+        const { updateRootValues } = require('../tweaks-server.js');
+        const tokens = fs.readFileSync(path.join(root, 'tokens.css'), 'utf8');
+        const tweaks = fs.readFileSync(path.join(root, 'tweaks.js'), 'utf8');
+        const values = {};
+        for (const [, name] of tweaks.matchAll(/variable: '(--[\w-]+)'/g)) values[name] = '1';
+
+        const result = updateRootValues(tokens, values);
+        const changed = tokens.split('\n').filter((line, i) => line !== result.split('\n')[i]);
+        assert.ok(changed.every((line) => /^\s*--[\w-]+:/.test(line)), 'only variable lines should change');
     });
 
     it('saves a featured tick into projects.json without touching anything else', () => {

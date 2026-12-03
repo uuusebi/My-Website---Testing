@@ -1,3 +1,6 @@
+/* contact.js: fills the Contact page from site.json (email, phone, location, socials)
+   and sends the form to Formspree, showing a success or error message. */
+
 async function initContact() {
     // ---------- Fill the page from site.json ----------
     let site = {};

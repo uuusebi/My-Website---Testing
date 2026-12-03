@@ -31,7 +31,7 @@ What success looks like: someone new can go from the Home page to a project to c
 ## Build plan
 One milestone at a time. Each step ends with tests, a check at 375px and on desktop, and a commit.
 
-1. **Foundations: tokens file + clean-up.** Move the `:root` block into `tokens.css` (name to confirm), linked before `style.css` on every page. Point `tweaks-server.js` and its tests at it. Add the raw colors and font sizes still inside components as tokens (a small type scale). Add a top-of-file comment to `contact.js`, and a `.gitignore` for `.DS_Store` and `.wrangler/`.
+1. ✅ **Foundations: tokens file + clean-up.** (done 2026-12-03) Move the `:root` block into `tokens.css` (name to confirm), linked before `style.css` on every page. Point `tweaks-server.js` and its tests at it. Add the raw colors and font sizes still inside components as tokens (a small type scale). Add a top-of-file comment to `contact.js`, and a `.gitignore` for `.DS_Store` and `.wrangler/`.
    *Done when:* every page looks exactly the same as before, the tweak pane's Save writes to the tokens file, `npm test` passes (with a new check that each page links the tokens file), and `style.css` has no raw colors.
 2. **Content.** Real descriptions for the 4 placeholder services (or remove the services I don't offer), a fuller About page, and more projects in `projects.json` with their media.
    *Done when:* no placeholder text is left anywhere, About says who I am and how to work with me, and every service in the Filter has at least one project.

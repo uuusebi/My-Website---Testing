@@ -1,6 +1,7 @@
 /* ============================================================
-   style.css
-   1. Variables      2. Base          3. Top bar
+   style.css: the one shared stylesheet (layout, components, motion) for every page.
+   Its values (colors, sizes, timing) come from tokens.css, loaded first.
+   1. Variables (tokens.css)   2. Base   3. Top bar
    4. Hero           5. Home stages      6. About
    7. Contact        8. Index list view   9. Index (work.html)
    10. Home          11. Project page
@@ -10,107 +11,7 @@
 
 
 /* ---------- 1. Variables ----------
-   Change a value here and it changes everywhere it's used. */
-:root {
-    /* Motion */
-    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --speed-med: 0.6s;
-    --speed-slow: 0.9s;
-    --stagger-thumb: 105ms;                      /* TWEAK: delay between each Work thumbnail's fade-in */
-
-    /* Page entry: every page fades in through grain + blur */
-    --enter-blur: 28px;                         /* TWEAK: how blurry a page starts */
-    --grain-amount: 0.65;                       /* TWEAK: how strong the grain starts (0 = none, 1 = full) */
-    --enter-duration: 2.4s;                     /* TWEAK: how long the blur and grain take to clear */
-
-    /* Project pages: the handoff from one project to the next */
-    --project-cover-scale: 0.95;                /* TWEAK: how small a project shrinks while the next slides over (1 = no shrink) */
-    --project-cover-dim: 0.4;                   /* TWEAK: how much it fades while covered (0 = none, 1 = fully) */
-
-    /* Home sequence: intro → services → works */
-    --stage-fade: 350;                          /* TWEAK: ms a stage takes to fade out (and the next to fade in) */
-    --intro-hold: 1100;                         /* TWEAK: ms the intro stays after it finishes typing */
-    --service-hold: 800;                       /* TWEAK: ms each service stays highlighted */
-    --works-columns: 6;                         /* TWEAK: columns in the Home works grid */
-    --works-skip: 1;                            /* TWEAK: empty columns after each project (0 = side by side, 1 = every other) */
-    --works-rows: 2;                            /* TWEAK: rows of projects that fit on the first screen */
-    --works-gap: 2rem;                          /* TWEAK: space between columns */
-    --works-row-gap: 3rem;                      /* TWEAK: space between rows */
-    --works-inner-gap: 0.5rem;                  /* TWEAK: space between images of the same project */
-    --works-blur: 12px;                         /* TWEAK: blur on the other projects while one is hovered */
-    --works-label-color: #ffffff;               /* TWEAK: hover title color before blending (white = full inversion) */
-
-    /* Everything below can also be changed live with the tweak pane (tweaks.js, localhost only).
-       The pane's Save button writes new values straight into these lines (tweaks-server.js). */
-
-    /* Work page layout */
-    --work-title-size: 4rem;                    /* TWEAK: big WORK / project title size */
-    --work-title-width: 40rem;                  /* TWEAK: title width */
-    --work-text-width: 22rem;                   /* TWEAK: description width */
-    --work-text-lines: 6;                       /* TWEAK: lines reserved for the description */
-    --work-stage-height: 42vh;                  /* TWEAK: preview height (kept between 240px and 520px) */
-    --work-stage-gap-top: 1rem;                 /* TWEAK: space above the preview */
-    --work-stage-gap-bottom: 5vh;               /* TWEAK: space between the preview and the thumbnails */
-    --work-thumb-size: 8vh;                     /* TWEAK: thumbnail size (kept between 48px and 96px) */
-    --work-thumb-gap: 1.2rem;                   /* TWEAK: space between thumbnails */
-
-    /* Typing speeds (plain numbers in ms: JS reads these) */
-    --hero-start-delay: 300;                    /* TWEAK: wait before the hero intro starts */
-    --hero-title-speed: 20;                     /* TWEAK: ms per letter of the hero name */
-    --hero-intro-speed: 8;                     /* TWEAK: ms per letter of the hero paragraph */
-    --work-typing-delay: 950;                   /* TWEAK: hover rest before a description types */
-    --work-typing-speed: 85;                    /* TWEAK: ms per letter of a Work description */
-    --work-typing-max: 3600;                    /* TWEAK: longest a description may take to type */
-
-    /* Hero and scroll effects */
-    --hero-blur: 14px;                          /* TWEAK: blur at the start of the intro and when scrolled away */
-    --hero-focus-duration: 2.4s;                /* TWEAK: how long the blur-to-sharp intro takes */
-    --hero-scroll-range: 0.7;                   /* TWEAK: scroll distance to fade the hero (share of window height) */
-    --list-preview-size: 200px;              /* TWEAK: Index list view hover preview size */
-    --list-preview-offset: 24px;             /* TWEAK: gap between the cursor and the preview */
-    --list-preview-scale: 0.66;              /* TWEAK: preview's starting scale before it pops in */
-
-    /* Colors */
-    --bg: #ffffff;
-    --text-color-h: #111;                       /* headings and main text */
-    --text-color-p: #838383;                    /* paragraphs */
-    --text-color-muted: #999;                   /* small labels */
-    --text-color-soft: #888;                    /* secondary text in lists */
-    --text-color-project-info-p: #666;
-    --text-color-project-info-h3: #222;
-    --text-color-nav: #111;                     /* nav links at rest: all black */
-    --text-color-nav-hover: #9a9a9a;            /* nav links while hovered: lighter */
-    --line: #e3e3e6;                            /* thin divider lines */
-    --accent: #e0301e;                          /* underline on the previewed project / active filter */
-
-    /* Shape */
-    --radius-card: 10px;
-    --radius-panel: 14px;
-    --radius-pill: 999px;
-
-    /* Frosted glass */
-    --glass-bg: rgba(240, 240, 243, 0.55);
-    --glass-blur: blur(14px) saturate(140%);
-
-    /* Neumorphic shadows (not used right now, kept for future use) */
-    --shadow-raised:
-        6px 6px 14px rgba(0, 0, 0, 0.12),
-        -5px -5px 12px rgba(255, 255, 255, 0.8),
-        inset 1px 1px 1px rgba(255, 255, 255, 0.6);
-    --shadow-pressed:
-        inset 2px 2px 5px rgba(0, 0, 0, 0.12),
-        inset -2px -2px 5px rgba(255, 255, 255, 0.9);
-
-    /* Layout */
-    --gutter: 3.5vw;                            /* left and right page padding */
-    --top-space: 5.5rem;                        /* top page padding, room for the nav */
-
-    /* Layers (higher number sits on top) */
-    --z-preview: 400;
-    --z-nav: 500;
-    --z-grain: 900;                             /* entry grain, over the page (pointer-events: none) */
-    --z-tweaks: 1000;                           /* dev tweak pane, above everything */
-}
+   The design tokens live in tokens.css, which every page loads before this file. */
 
 
 /* ---------- 2. Base ---------- */
@@ -188,12 +89,12 @@ main {
     align-items: center;
 
     padding: 1.1rem var(--gutter);
-    font-size: 1rem;
+    font-size: var(--type-100);
     letter-spacing: -0.01em;
     color: var(--text-color-nav);               /* everything starts black */
 
     /* a light frosted backing so black text stays readable over artwork */
-    background: rgba(255, 255, 255, 0.72);
+    background: var(--frost-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
 }
@@ -266,7 +167,7 @@ header.hero {
 header.hero h1 {
     position: relative;
     z-index: 1;
-    font-size: clamp(1.75rem, 4vw, 2.5rem);     /* min, preferred (scales with the screen), max */
+    font-size: var(--type-heading);     /* min, preferred (scales with the screen), max */
     line-height: 0.9;
     letter-spacing: -0.04em;
     text-align: center;
@@ -278,7 +179,7 @@ header.hero p {
     z-index: 1;
     flex: 0 1 28rem;                            /* paragraph column: up to 28rem wide, shrinks if needed */
     max-width: 50ch;
-    font-size: 1.2rem;
+    font-size: var(--type-120);
     line-height: 1.6;
     color: var(--text-color-p);
     text-align: center;                         /* use right to align the text to the right edge */
@@ -397,7 +298,7 @@ html.home-locked {
     border: 0;
     background: none;
     font: inherit;
-    font-size: 0.9rem;                          /* TWEAK: triangle size */
+    font-size: var(--home-progress-toggle-size);   /* TWEAK (tokens.css): triangle size */
     line-height: 1;
     color: var(--text-color-muted);
     cursor: pointer;
@@ -419,7 +320,7 @@ html.home-locked {
     padding: 0.7rem 0.9rem;                     /* TWEAK: room inside the frosted box */
     margin-left: -0.9rem;                       /* pulls the box out so the names still line up with the triangle */
     border-radius: var(--radius-card);
-    background: rgba(255, 255, 255, 0.72);      /* TWEAK: how white the box is (last number = opacity) */
+    background: var(--frost-bg);                /* TWEAK (tokens.css): how white the box is */
     backdrop-filter: blur(12px);                /* TWEAK: how much the background blurs */
     -webkit-backdrop-filter: blur(12px);        /* Safari */
 
@@ -458,7 +359,7 @@ html.home-locked {
     border: 0;
     background: none;
     font: inherit;
-    font-size: 0.8rem;
+    font-size: var(--type-80);
     letter-spacing: 0.1em;
     color: var(--text-color-muted);
     cursor: pointer;
@@ -487,7 +388,7 @@ html:not(.home-sequence) .home-progress {
 }
 
 .about p {
-    font-size: 1.2rem;
+    font-size: var(--type-120);
     line-height: 1.7;
     color: var(--text-color-p);
     margin-bottom: 1.2rem;
@@ -501,7 +402,7 @@ html:not(.home-sequence) .home-progress {
 }
 
 .contact-hero h1 {
-    font-size: clamp(2.2rem, 6vw, 5.5rem);
+    font-size: var(--type-display);
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.04em;
@@ -512,11 +413,11 @@ html:not(.home-sequence) .home-progress {
     gap: 1rem;
     align-items: baseline;
     margin-top: 0.2rem;
-    font-size: clamp(2.2rem, 6vw, 5.5rem);
+    font-size: var(--type-display);
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.04em;
-    color: #c9c9cc;
+    color: var(--text-color-faint);
     text-decoration: none;
     transition: color 0.4s ease;
 }
@@ -536,12 +437,12 @@ html:not(.home-sequence) .home-progress {
 .info-block {
     border-top: 1px solid var(--line);
     padding: 1rem 0 5rem;
-    font-size: 1.1rem;
+    font-size: var(--type-110);
     line-height: 1.3;
 }
 
 .info-block h2 {
-    font-size: 1.1rem;
+    font-size: var(--type-110);
     font-weight: 400;
     color: var(--text-color-muted);
 }
@@ -566,7 +467,7 @@ html:not(.home-sequence) .home-progress {
 .contact-form input,
 .contact-form textarea {
     font: inherit;
-    font-size: 1.1rem;
+    font-size: var(--type-110);
     color: var(--text-color-h);
     background: none;
     border: none;
@@ -603,9 +504,9 @@ html:not(.home-sequence) .home-progress {
     justify-self: start;
     margin-top: 1.5rem;
     font: inherit;
-    font-size: 1.1rem;
+    font-size: var(--type-110);
     color: var(--text-color-h);
-    background: #efefef;
+    background: var(--button-bg);
     border: none;
     border-radius: var(--radius-pill);
     padding: 0.9rem 1.8rem;
@@ -614,7 +515,7 @@ html:not(.home-sequence) .home-progress {
 }
 
 .contact-form button:hover {
-    background: #e2e2e2;
+    background: var(--button-bg-hover);
 }
 
 .form-status {
@@ -639,7 +540,7 @@ html:not(.home-sequence) .home-progress {
     gap: 1.2rem;
     padding: 1.1rem 0;
     border-top: 1px solid var(--line);
-    font-size: 1.1rem;
+    font-size: var(--type-110);
     transition: padding-left 0.4s var(--ease-out);
 }
 
@@ -681,7 +582,7 @@ a.work-rows-row:focus-visible {
     aspect-ratio: 1 / 1;
     object-fit: cover;
     border-radius: var(--radius-card);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--shadow-preview);
     pointer-events: none;                       /* never blocks the row underneath */
     opacity: 0;
     transform: translate(var(--list-preview-offset), -50%) scale(var(--list-preview-scale));
@@ -720,7 +621,7 @@ a.work-rows-row:focus-visible {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
     gap: 3rem;
     align-items: start;
-    font-size: .85rem;
+    font-size: var(--type-85);
     line-height: 1.35;
 }
 /* The big project title at the top left (WORK, then the hovered project's name) */
@@ -994,7 +895,7 @@ a.work-rows-row:focus-visible {
     background: var(--glass-bg);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
-    font-size: 0.95rem;
+    font-size: var(--type-95);
     color: var(--text-color-h);
 }
 
@@ -1007,7 +908,7 @@ a.work-rows-row:focus-visible {
 
 /* Small uppercase label above each section ("Services", "Selected Work") */
 .section-label {
-    font-size: 0.8rem;
+    font-size: var(--type-80);
     font-weight: 400;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -1047,7 +948,7 @@ a.work-rows-row:focus-visible {
 }
 
 .service h3 {
-    font-size: clamp(1rem, 1.2vw, 1.25rem);
+    font-size: var(--type-fluid);
     font-weight: 700;
     letter-spacing: -0.03em;
     line-height: 1.3;
@@ -1082,7 +983,7 @@ a.work-rows-row:focus-visible {
 
 .service-preview p {
     margin-top: 0.8rem;
-    font-size: 1.05rem;
+    font-size: var(--type-105);
     line-height: 1.6;
     color: var(--text-color-p);
     max-width: 40ch;
@@ -1098,7 +999,7 @@ a.work-rows-row:focus-visible {
 
 .services-contact {
     grid-column: 1 / -1;
-    font-size: 0.9rem;
+    font-size: var(--type-90);
     color: var(--text-color-muted);             /* TWEAK: grey contact line */
 }
 
@@ -1227,7 +1128,7 @@ a.work-rows-row:focus-visible {
 .home-works-caption {
     display: none;
     margin-top: 0.5rem;
-    font-size: 0.8rem;
+    font-size: var(--type-80);
 }
 
 /* The hovered project's title + (number), following the cursor */
@@ -1238,7 +1139,7 @@ a.work-rows-row:focus-visible {
     z-index: var(--z-preview);
     pointer-events: none;
     white-space: nowrap;
-    font-size: 1.6rem;
+    font-size: var(--type-160);
     font-weight: 500;
     letter-spacing: -0.02em;
     color: var(--works-label-color);
@@ -1254,7 +1155,7 @@ a.work-rows-row:focus-visible {
 }
 
 .home-works-label-count {
-    font-size: 0.9rem;
+    font-size: var(--type-90);
     color: var(--works-label-color);
 }
 
@@ -1276,17 +1177,17 @@ a.work-rows-row:focus-visible {
 }
 
 .home-cta p {
-    font-size: 1.2rem;
+    font-size: var(--type-120);
     color: var(--text-color-p);
     margin-bottom: 0.6rem;
 }
 
 .cta-link {
-    font-size: clamp(2.2rem, 6vw, 5.5rem);
+    font-size: var(--type-display);
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.04em;
-    color: #c9c9cc;
+    color: var(--text-color-faint);
     text-decoration: none;
     transition: color 0.4s ease;
 }
@@ -1347,7 +1248,7 @@ a.work-rows-row:focus-visible {
 }
 
 .project-head h1 {
-    font-size: clamp(2.2rem, 6vw, 5.5rem);
+    font-size: var(--type-display);
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.04em;
@@ -1359,7 +1260,7 @@ a.work-rows-row:focus-visible {
 }
 
 .project-meta dt {
-    font-size: 0.75rem;
+    font-size: var(--type-75);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--text-color-muted);
@@ -1367,7 +1268,7 @@ a.work-rows-row:focus-visible {
 }
 
 .project-meta dd {
-    font-size: 1rem;
+    font-size: var(--type-100);
 }
 
 /* Main image or video: as large as fits, never cropped */
@@ -1393,7 +1294,7 @@ a.work-rows-row:focus-visible {
 }
 
 .project-body p {
-    font-size: 1.2rem;
+    font-size: var(--type-120);
     line-height: 1.7;
     color: var(--text-color-h);
 }
@@ -1402,9 +1303,9 @@ a.work-rows-row:focus-visible {
 .project-audio {
     margin-top: 2rem;
     font: inherit;
-    font-size: 1rem;
+    font-size: var(--type-100);
     color: var(--text-color-h);
-    background: #efefef;
+    background: var(--button-bg);
     border: none;
     border-radius: var(--radius-pill);
     padding: 0.8rem 1.6rem;
@@ -1413,7 +1314,7 @@ a.work-rows-row:focus-visible {
 }
 
 .project-audio:hover {
-    background: #e2e2e2;
+    background: var(--button-bg-hover);
 }
 
 /* Extra images: two per row */
@@ -1439,7 +1340,7 @@ a.work-rows-row:focus-visible {
 }
 
 .project-contact {
-    font-size: 0.9rem;
+    font-size: var(--type-90);
     color: var(--text-color-h);
     text-decoration: none;
     padding: 0.5rem 1.1rem;
@@ -1460,7 +1361,7 @@ a.work-rows-row:focus-visible {
 
 /* Shown when a project can't be found */
 .project-missing p {
-    font-size: 1.4rem;
+    font-size: var(--type-140);
     margin-bottom: 1rem;
 }
 
@@ -1524,7 +1425,7 @@ a.work-rows-row:focus-visible {
     header.hero p {
         flex: 0 0 auto;
         max-width: 32rem;
-        font-size: 1.1rem;
+        font-size: var(--type-110);
     }
 
     /* Work page: list and filter stack, labels above their lists, 4 thumbnails per row */
@@ -1591,7 +1492,7 @@ a.work-rows-row:focus-visible {
 
     .project-end {
         margin-top: 4rem;
-        font-size: 0.95rem;
+        font-size: var(--type-95);
     }
 
     /* Contact page: everything in one column */
@@ -1717,14 +1618,14 @@ a.work-rows-row:focus-visible {
     max-height: 75vh;
     display: flex;
     flex-direction: column;
-    font-size: 0.75rem;
+    font-size: var(--type-75);
     color: var(--text-color-h);
-    background: rgba(255, 255, 255, 0.82);
+    background: var(--tweaks-bg);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     border: 1px solid var(--line);
     border-radius: var(--radius-panel);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+    box-shadow: var(--tweaks-shadow);
 }
 
 .tweaks[hidden] {
@@ -1778,7 +1679,7 @@ a.work-rows-row:focus-visible {
 .tweaks-row-hint {
     grid-column: 1 / -1;
     color: var(--text-color-muted);
-    font-size: 0.65rem;
+    font-size: var(--type-65);
     line-height: 1.3;
 }
 

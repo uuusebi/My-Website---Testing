@@ -2,17 +2,17 @@
    tweaks-server.js: tiny local helper behind the tweak pane's Save button.
    `npm run dev` starts it next to Wrangler. A web page can't write files
    on its own, so the pane sends its changes here, and this writes them:
-   - slider values  → style.css :root
+   - slider values  → tokens.css :root
    - featured ticks → the "featured" line of each project in projects.json
 
    Safety rules (it's a dev tool, but it still writes to your code):
    - only listens on 127.0.0.1 (your own computer), and only answers localhost pages
-   - only changes the VALUE of variables that already exist in style.css :root
+   - only changes the VALUE of variables that already exist in tokens.css :root
      (names, comments and every other line stay exactly as they are)
    - rejects any value that could break out of its line (; { } or a new line)
    - in projects.json, only changes "featured" for a slug that exists, and checks
      the file is still valid JSON before writing it
-   - never touches any file other than style.css and projects.json
+   - never touches any file other than tokens.css and projects.json
    No npm packages: just Node's built-in http and fs.
    ============================================================ */
 
@@ -21,7 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PORT = 8789;                                       // tweaks.js sends to this port
-const CSS_FILE = path.join(__dirname, 'style.css');
+const CSS_FILE = path.join(__dirname, 'tokens.css');              // the design tokens' :root
 const PROJECTS_FILE = path.join(__dirname, 'projects.json');
 const SAFE_SLUG = /^[a-z0-9-]+$/;
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -33,7 +33,7 @@ const SAFE_VALUE = /^[^;{}\n\r]{1,200}$/;
 function updateRootValues(css, values) {
     const start = css.indexOf(':root {');
     const end = css.indexOf('\n}', start);
-    if (start === -1 || end === -1) throw new Error('style.css has no :root { } block');
+    if (start === -1 || end === -1) throw new Error('tokens.css has no :root { } block');
 
     let block = css.slice(start, end);
     for (const [name, value] of Object.entries(values)) {
@@ -42,7 +42,7 @@ function updateRootValues(css, values) {
 
         // "    --name: old;   /* comment */"  →  only "old" changes
         const line = new RegExp(`^(\\s*${name}\\s*:\\s*)[^;]*;`, 'm');
-        if (!line.test(block)) throw new Error(`${name} isn't in style.css :root`);
+        if (!line.test(block)) throw new Error(`${name} isn't in tokens.css :root`);
         block = block.replace(line, (match, before) => `${before}${String(value).trim()};`);
     }
     return css.slice(0, start) + block + css.slice(end);
@@ -114,7 +114,7 @@ function startServer() {
 
                 if (css !== null) {
                     fs.writeFileSync(CSS_FILE, css);
-                    console.log(`[tweaks] saved ${Object.keys(values).join(', ')} to style.css`);
+                    console.log(`[tweaks] saved ${Object.keys(values).join(', ')} to tokens.css`);
                 }
                 if (projects !== null) {
                     fs.writeFileSync(PROJECTS_FILE, projects);

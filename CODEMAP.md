@@ -1,6 +1,6 @@
 # CODEMAP.md
 
-Every file and every function in it, one line each, grouped by feature. Updated in the same step as any code change. Last full pass: 2026-12-03.
+Every file and every function in it, one line each, grouped by feature. Updated in the same step as any code change. Last full pass: 2026-12-03 (Milestone 1).
 
 # Pages (HTML)
 
@@ -17,8 +17,12 @@ Every file and every function in it, one line each, grouped by feature. Updated 
 - initNav() — reads site.json and draws the bar: name (→ Home), Index / About / Contact (current page marked), Instagram
 - (bottom of the file, not a function) on localhost: applies unsaved tweak values from localStorage, then adds tweaks.js
 
-## style.css — the one shared stylesheet
-- 1. Variables — the design tokens in `:root` (motion, layout, colors, shape, glass, layers); moves to tokens.css in Milestone 1
+## tokens.css — the design tokens: one `:root` block of CSS variables, loaded before style.css
+- Motion · Page entry · Project handoff · Home sequence · Work page layout · Typing speeds · Hero and scroll effects · Colors · Type sizes (`--type-display`, `--type-heading`, `--type-fluid`, `--type-65` … `--type-160`) · Shape · Frosted glass · Shadows · Layout · Layers · Tweak pane
+- the tweak pane's Save (tweaks-server.js) rewrites values in this block
+
+## style.css — the one shared stylesheet; uses only var(--…) from tokens.css
+- 1. Variables (a pointer: they live in tokens.css)
 - 2. Base · 3. Top bar · 4. Hero · 5. Home stages · 6. About · 7. Contact · 8. Index list view · 9. Index (work.html) · 10. Home · 11. Project page · 12. Responsive · 13. Reduced motion · 14. Tweak pane
 
 # Hero (Home and About)
@@ -93,17 +97,17 @@ Every file and every function in it, one line each, grouped by feature. Updated 
 
 # Contact
 
-## contact.js — fills the Contact page from site.json and sends the form (no top-of-file comment yet: Milestone 1)
+## contact.js — fills the Contact page from site.json and sends the form
 - initContact() — fills email, phone, location and socials; sends the form to Formspree with fetch and shows success or error
 
 # Dev tools (localhost only, never on the live site)
 
-## tweaks.js — the tweak pane: sliders for the CSS variables, Save writes them to style.css
+## tweaks.js — the tweak pane: sliders for the CSS variables, Save writes them to tokens.css
 - (data) SECTIONS — every slider, grouped by part of the site, with hints and what replays
 - replay(part) — restarts a CSS animation (.tweaks-restart) and fires `tweaks:replay` for JS animations
 - scheduleReplay(part) — waits 400 ms after the last change, then replays every part touched
 - load(key, fallback) / save(key, value) — localStorage read and write, safe when storage is blocked
-- stylesheetValue(variable) — the value in style.css itself (ignores the pane's live override)
+- stylesheetValue(variable) — the value in the stylesheets (tokens.css) (ignores the pane's live override)
 - markRow(control) — red label when unsaved, black when it matches the file
 - setValue(control, value) — applies a value live and remembers whether it still needs saving
 - updateSaveLabel() — "Save (n)" with the count of unsaved changes
@@ -113,7 +117,7 @@ Every file and every function in it, one line each, grouped by feature. Updated 
 - saveToFile(button) — sends unsaved values and ticks to tweaks-server.js
 - (bottom) Shift+T shortcut — hides and shows the pane
 
-## tweaks-server.js — local helper behind Save (port 8789, localhost only); writes style.css and projects.json
+## tweaks-server.js — local helper behind Save (port 8789, localhost only); writes tokens.css and projects.json
 - updateRootValues(css, values) — changes only the values of existing variables in :root
 - updateFeatured(json, slug, featured) — changes one project's "featured" line in projects.json
 - startServer() — the http server: checks the origin, validates everything, then writes
@@ -124,6 +128,7 @@ Every file and every function in it, one line each, grouped by feature. Updated 
 ## site.json — email, phone, location, socials, services (name, description, preview)
 ## package.json — `npm run dev` (tweak helper + Wrangler) and `npm test`
 ## wrangler.toml — Cloudflare Pages settings
+## .gitignore — keeps *.psd, .DS_Store and .wrangler/ out of git
 
 # Tests
 
@@ -133,7 +138,10 @@ Every file and every function in it, one line each, grouped by feature. Updated 
 - it: every live project has a unique slug
 - it: valid services with existing preview files
 - it: projects only use services listed in site.json
-- it: tweak pane variables all exist in style.css
+- it: tweak pane variables all exist in tokens.css
+- it: every page links tokens.css before style.css
+- it: style.css has no :root, raw colors or raw font sizes
 - it: saving tweak values changes only :root values
+- it: every tweak pane value can be saved into the real tokens.css (in memory)
 - it: saving a featured tick changes only that line
 - it: every page's linked local assets exist

@@ -6,7 +6,7 @@ Read this file, `SPEC.md`, `PROGRESS.md` and `CODEMAP.md` at the start of every 
 A multi-page portfolio for Sebastian Nunez, a Los Angeles designer working mainly for music: album covers, promo materials, music videos and hand-built websites. It's for both clients (artists, labels, brands) and employers (studios, agencies). The site is minimal and motion-led: white space, black Helvetica, and blur and grain transitions. Full spec: `SPEC.md`. Visual rules: `DESIGN.md`.
 
 - **Stack:** plain HTML, CSS and JavaScript. There's no framework, no bundler, no CSS or animation libraries, and no npm dependencies.
-  - **Animations:** CSS `@keyframes` and `transition`s, timed with the custom properties in `style.css` (`--ease-out`, `--speed-med`, `--speed-slow`). JS adds `IntersectionObserver` for scroll reveals and `requestAnimationFrame` for effects that follow the cursor or the scroll.
+  - **Animations:** CSS `@keyframes` and `transition`s, timed with the custom properties in `tokens.css` (`--ease-out`, `--speed-med`, `--speed-slow`). JS adds `IntersectionObserver` for scroll reveals and `requestAnimationFrame` for effects that follow the cursor or the scroll.
   - **Accessibility:** motion respects `prefers-reduced-motion`, both in the `@media` block at the end of `style.css` and in JS checks like the one in `hero.js`. New animations must do the same.
   - **Fonts:** the system Helvetica Neue / Helvetica / Arial stack (no web fonts).
 - **Deployment:** Cloudflare Pages (`wrangler.toml`). The repo is on GitHub (`uuusebi/My-Website---Testing`).
@@ -32,7 +32,9 @@ Everything lives at the project root (no `/src`). Every function, file by file, 
   - `project.html`: one template for every project (`?slug=…`), scrolling endlessly from one project into the next.
   - `about.html`, `contact.html`
   - `_redirects`: Cloudflare Pages redirects. The old `/archive.html` goes to `/work.html?view=list`.
-- **Styles:** `style.css`, one shared stylesheet. The design tokens (colors, radii, glass, shadows, easing, timing) are in `:root` at the top. A milestone in SPEC.md moves them to their own `tokens.css`.
+- **Styles:** two files, linked in this order on every page:
+  - `tokens.css`: the design tokens (colors, type sizes, radii, glass, shadows, easing, timing) in one `:root` block. The tweak pane saves here.
+  - `style.css`: every style, using only `var(--…)` from `tokens.css` (a test checks it has no raw colors or font sizes).
 - **Scripts:** one file per job, loaded at the bottom of `<body>`:
   - `nav.js`: builds the top bar on every page from `site.json`, and loads the tweak pane on localhost.
   - `hero.js`: the hero intro animation and scroll-out effect (Home and About). It dispatches `hero:done` when the intro finishes typing.
@@ -56,9 +58,9 @@ Everything lives at the project root (no `/src`). Every function, file by file, 
     - Each article is sticky and pins at its bottom while the next slides over it, shrinking and fading (`--project-cover`).
     - The URL and title follow the project on screen, and project.js announces it with a `project:change` event.
   - `contact.js`: fills in the Contact page from `site.json`.
-  - `tweaks.js`: the dev-only tweak pane, with sliders for the motion and layout variables in `style.css` `:root`.
+  - `tweaks.js`: the dev-only tweak pane, with sliders for the motion and layout variables in `tokens.css` `:root`.
     - `nav.js` loads it only on `localhost`/`127.0.0.1`, so it never appears on the live site. `Shift+T` shows or hides it.
-    - A red label means unsaved. **Save** sends the unsaved values to `tweaks-server.js` (port 8789, local only), which rewrites just those values in `style.css` `:root`. The labels then turn black.
+    - A red label means unsaved. **Save** sends the unsaved values to `tweaks-server.js` (port 8789, local only), which rewrites just those values in `tokens.css` `:root`. The labels then turn black.
     - Sliders are grouped in `SECTIONS`, one per part of the site, each with a description and a hint per slider. A new tweakable value goes in a section's `controls` and in `:root`.
     - After a change, the affected animation replays: CSS animations through the `.tweaks-restart` class, and JS animations through a `tweaks:replay` event that `hero.js` and `script.js` listen for.
     - On the Index and project pages, "Featured" tick boxes choose which projects show on Home. Save writes those to the `"featured"` line in `projects.json` (one line per project; nothing else changes).
@@ -66,7 +68,7 @@ Everything lives at the project root (no `/src`). Every function, file by file, 
   - `projects.json`: the list of projects. Only entries with `"status": "live"` are checked by tests.
   - `site.json`: email, phone, location, social links and services.
 - **Media:** `projects/<client>/<project>/` holds the images, video and audio for each project. Paths in `projects.json` start with `projects/…`.
-- **Tests:** `test/site.test.js` checks that the JSON is valid, that every referenced media file exists, and that the tweak pane's save logic only touches what it should. Run it after adding or moving projects.
+- **Tests:** `test/site.test.js` checks that the JSON is valid, that every referenced media file exists, that every page links `tokens.css` before `style.css`, that `style.css` has no raw colors or font sizes, and that the tweak pane's save logic only touches what it should. Run it after adding or moving projects.
 
 # Coding & Learning Rules
 1. **Explain the "Why":** Before editing, briefly say what will change, in which files, and any future side effects (if relevant). After, briefly explain how the logic or animation works so I can learn from the changes. Keep both short.
@@ -95,7 +97,7 @@ Everything lives at the project root (no `/src`). Every function, file by file, 
 15. **Section comments:** group related functions or styles under clear section comments (`/* ---------- 4. Hero ---------- */`, the style the files already use).
 
 # Design values
-16. Design values (colors, fonts, type sizes, spacing, radius, timing) live only in the tokens block as CSS variables, following `DESIGN.md`. For now that's `:root` at the top of `style.css`; after the tokens milestone it's `tokens.css`. Components use the variables, never raw values. When you touch a component that still has a raw value, mention it rather than fixing it unasked.
+16. Design values (colors, fonts, type sizes, spacing, radius, timing) live only in the tokens block as CSS variables, following `DESIGN.md`. That block is `:root` in `tokens.css`. Components use the variables, never raw values. When you touch a component that still has a raw value, mention it rather than fixing it unasked.
 
 # Workflow
 17. Work one milestone (from SPEC.md) at a time. Start each one by proposing a short plan and the list of files you'll create or change, and wait for my OK on anything that touches more than two files.

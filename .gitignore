@@ -1,1 +1,5 @@
 *.psd
+
+# macOS folder files and Wrangler's local dev cache: never commit these
+.DS_Store
+.wrangler/
