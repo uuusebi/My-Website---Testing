@@ -14,7 +14,7 @@
          arrow keys skip ahead. With reduced motion, the stages are a normal scrolling page. -->
 
     <!-- Stage 01: full-screen title. hero.js animates it. -->
-    <header class="hero home-stage">
+    <header class="hero home-stage" data-label="Intro">
         <h1>Sebastian Nunez</h1>
         <p>Graphic Design + Animation + Web Development</p>
     </header>
@@ -23,15 +23,17 @@
 
         <!-- Stage 02: services. home.js fills the list from "services" in site.json and
              highlights each one in turn (its title turns black and its preview shows). -->
-        <section class="services home-stage">
+        <section class="services home-stage" data-label="Services">
             <h2 class="section-label">Services</h2>
             <ul class="service-list" id="service-list"></ul>
+            <!-- Email + phone in grey, filled in from site.json by home.js -->
+            <p class="services-contact" id="services-contact"></p>
         </section>
 
-        <!-- Stage 03: selected work. home.js fills the grid with every image of the projects
-             marked "featured": true in projects.json. Hovering one keeps that project sharp
-             and blurs the rest; its title follows the cursor. -->
-        <section class="home-works home-stage">
+        <!-- Stage 03: selected work. home.js fills the grid with one block per project marked
+             "featured": true in projects.json, each at a random column. Hovering one keeps that
+             project sharp and blurs the rest; its title follows the cursor. -->
+        <section class="home-works home-stage" data-label="Work">
             <div class="home-works-head">
                 <h2 class="section-label">Selected Work</h2>
                 <a href="work.html" class="text-link">Index →</a>
@@ -47,8 +49,8 @@
 
     </main>
 
-    <!-- 01 / 03: which stage is showing (home.js updates it) -->
-    <p class="home-progress" id="home-progress" aria-hidden="true"></p>
+    <!-- Section menu: a small triangle that opens a list of the stages (home.js builds it from each data-label) -->
+    <nav class="home-progress" id="home-progress" aria-label="Home sections"></nav>
 
     <!-- Each script loads once, here at the bottom. nav.js must NOT also be in the <body> above. -->
     <script src="nav.js"></script>

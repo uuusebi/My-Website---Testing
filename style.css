@@ -28,12 +28,17 @@
     --project-cover-dim: 0.4;                   /* TWEAK: how much it fades while covered (0 = none, 1 = fully) */
 
     /* Home sequence: intro → services → works */
-    --stage-fade: 900;                          /* TWEAK: ms a stage takes to fade out (and the next to fade in) */
-    --intro-hold: 1200;                         /* TWEAK: ms the intro stays after it finishes typing */
-    --service-hold: 2200;                       /* TWEAK: ms each service stays highlighted */
-    --works-columns: 7;                         /* TWEAK: columns in the Home works grid */
-    --works-gap: 2rem;                          /* TWEAK: space between works (rows get 3× this) */
+    --stage-fade: 350;                          /* TWEAK: ms a stage takes to fade out (and the next to fade in) */
+    --intro-hold: 1100;                         /* TWEAK: ms the intro stays after it finishes typing */
+    --service-hold: 800;                       /* TWEAK: ms each service stays highlighted */
+    --works-columns: 6;                         /* TWEAK: columns in the Home works grid */
+    --works-skip: 1;                            /* TWEAK: empty columns after each project (0 = side by side, 1 = every other) */
+    --works-rows: 2;                            /* TWEAK: rows of projects that fit on the first screen */
+    --works-gap: 2rem;                          /* TWEAK: space between columns */
+    --works-row-gap: 3rem;                      /* TWEAK: space between rows */
+    --works-inner-gap: 0.5rem;                  /* TWEAK: space between images of the same project */
     --works-blur: 12px;                         /* TWEAK: blur on the other projects while one is hovered */
+    --works-label-color: #ffffff;               /* TWEAK: hover title color before blending (white = full inversion) */
 
     /* Everything below can also be changed live with the tweak pane (tweaks.js, localhost only).
        The pane's Save button writes new values straight into these lines (tweaks-server.js). */
@@ -51,8 +56,8 @@
 
     /* Typing speeds (plain numbers in ms: JS reads these) */
     --hero-start-delay: 300;                    /* TWEAK: wait before the hero intro starts */
-    --hero-title-speed: 90;                     /* TWEAK: ms per letter of the hero name */
-    --hero-intro-speed: 18;                     /* TWEAK: ms per letter of the hero paragraph */
+    --hero-title-speed: 20;                     /* TWEAK: ms per letter of the hero name */
+    --hero-intro-speed: 8;                     /* TWEAK: ms per letter of the hero paragraph */
     --work-typing-delay: 950;                   /* TWEAK: hover rest before a description types */
     --work-typing-speed: 85;                    /* TWEAK: ms per letter of a Work description */
     --work-typing-max: 3600;                    /* TWEAK: longest a description may take to type */
@@ -373,20 +378,102 @@ html.home-locked {
     border-top: none;
 }
 
-/* 01 / 03, bottom left. Fades away once the last stage is reached. */
+/* Section menu, bottom left (home.js renderProgress). At rest only a small triangle.
+   Hover, keyboard focus or a tap (.is-open) shows the list of stages above it,
+   and the triangle turns to point up. The showing stage is black, the rest grey. */
 .home-progress {
     position: fixed;
     left: var(--gutter);
     bottom: 1.4rem;
     z-index: var(--z-nav);
+    display: flex;
+    flex-direction: column;                     /* the list sits above the triangle */
+    align-items: flex-start;
+    gap: 0.6rem;                                /* TWEAK: space between the list and the triangle */
+}
+
+.home-progress-toggle {
+    padding: 0.2rem 0.4rem 0.2rem 0;            /* a slightly bigger target than the glyph */
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.9rem;                          /* TWEAK: triangle size */
+    line-height: 1;
+    color: var(--text-color-muted);
+    cursor: pointer;
+}
+
+.home-progress-toggle span {
+    display: inline-block;                      /* so it can rotate */
+    transition: transform var(--speed-med) var(--ease-out);
+}
+
+.home-progress-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;                               /* TWEAK: space between the stage names */
+    list-style: none;
+
+    /* Frosted box, the same recipe as the top bar: translucent white over a blur of
+       whatever is behind it, so the names stay readable over artwork */
+    padding: 0.7rem 0.9rem;                     /* TWEAK: room inside the frosted box */
+    margin-left: -0.9rem;                       /* pulls the box out so the names still line up with the triangle */
+    border-radius: var(--radius-card);
+    background: rgba(255, 255, 255, 0.72);      /* TWEAK: how white the box is (last number = opacity) */
+    backdrop-filter: blur(12px);                /* TWEAK: how much the background blurs */
+    -webkit-backdrop-filter: blur(12px);        /* Safari */
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(0.4rem);              /* TWEAK: how far the list rises as it opens */
+    pointer-events: none;
+    transition:
+        opacity var(--speed-med) var(--ease-out),
+        transform var(--speed-med) var(--ease-out),
+        visibility 0s linear var(--speed-med);  /* hides only after the fade finishes */
+}
+
+/* Open: .is-open (mouse hover or a tap, set by home.js) or keyboard focus */
+.home-progress:has(:focus-visible) .home-progress-list,
+.home-progress.is-open .home-progress-list {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0s;
+}
+
+.home-progress:has(:focus-visible) .home-progress-toggle,
+.home-progress.is-open .home-progress-toggle {
+    color: var(--text-color-h);
+}
+
+.home-progress:has(:focus-visible) .home-progress-toggle span,
+.home-progress.is-open .home-progress-toggle span {
+    transform: rotate(-90deg);                  /* ▸ → ▴ */
+}
+
+.home-progress-step {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
     font-size: 0.8rem;
     letter-spacing: 0.1em;
     color: var(--text-color-muted);
-    transition: opacity var(--speed-med) ease;
+    cursor: pointer;
+    transition: color var(--speed-med) var(--ease-out);
 }
 
-.home-progress.done {
-    opacity: 0;
+.home-progress-step:hover,
+.home-progress-step[aria-current] {
+    color: var(--text-color-h);
+}
+
+.home-progress-step:focus-visible,
+.home-progress-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
 }
 
 html:not(.home-sequence) .home-progress {
@@ -695,6 +782,11 @@ a.work-rows-row:focus-visible {
     gap: 0.4rem;
 }
 
+/* "No projects for this service yet." beside the filter */
+.work-filter-empty {
+    color: var(--text-color-muted);             /* TWEAK: grey note for an empty filter */
+}
+
 .work-list ul,
 .work-filter ul {
     list-style: none;
@@ -996,17 +1088,41 @@ a.work-rows-row:focus-visible {
     max-width: 40ch;
 }
 
+/* Email + phone under the services, in grey (home.js fills it from site.json) */
+/* Each service title links to the Index filtered for it; it keeps the title's look */
+.service-link {
+    color: inherit;
+    text-decoration: none;
+    outline: none;                              /* the title turning black shows focus */
+}
+
+.services-contact {
+    grid-column: 1 / -1;
+    font-size: 0.9rem;
+    color: var(--text-color-muted);             /* TWEAK: grey contact line */
+}
+
+.services-contact a {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--speed-med) var(--ease-out);
+}
+
+.services-contact a:hover {
+    color: var(--text-color-h);
+}
+
 /* Active service: the one hovered or focused, or the first one when no service is hovered.
    :has() asks "does the list contain a hovered/focused service?" */
 .service:hover h3,
-.service:focus-visible h3,
-.service-list:not(.service-list-auto):not(:has(.service:hover, .service:focus-visible)) .service:first-child h3 {
+.service:focus-within h3,
+.service-list:not(.service-list-auto):not(:has(.service:hover, .service:focus-within)) .service:first-child h3 {
     color: var(--text-color-h);                 /* ...and turn black when active */
 }
 
 .service:hover .service-preview,
-.service:focus-visible .service-preview,
-.service-list:not(.service-list-auto):not(:has(.service:hover, .service:focus-visible)) .service:first-child .service-preview {
+.service:focus-within .service-preview,
+.service-list:not(.service-list-auto):not(:has(.service:hover, .service:focus-within)) .service:first-child .service-preview {
     opacity: 1;
     transform: none;
 }
@@ -1031,7 +1147,8 @@ a.work-rows-row:focus-visible {
     transform: none;
 }
 
-/* Works stage: every image of the featured projects, in a loose grid with empty cells.
+/* Works stage: one block per featured project, in a loose grid with empty cells.
+   Wide gaps between blocks, tight gaps inside one, so each project reads as its own.
    Hovering one keeps that project sharp and blurs the rest (home.js sets data-active). */
 .home-works {
     padding-top: 4vh;
@@ -1048,8 +1165,34 @@ a.work-rows-row:focus-visible {
     display: grid;
     grid-template-columns: repeat(var(--works-columns), minmax(0, 1fr));
     column-gap: var(--works-gap);
-    row-gap: calc(var(--works-gap) * 3);
+    row-gap: var(--works-row-gap);
     align-items: start;                         /* images keep their own shape, no stretching */
+
+    /* The tallest an image may be so --works-rows rows fit on the first screen:
+       the window height, minus the nav space, the stage's top padding, and 8rem for the
+       "Selected Work" heading and the progress marker, minus the gaps between rows,
+       shared by the rows. */
+    --works-row-height: calc(
+        (100svh - var(--top-space) - 4vh - 8rem - (var(--works-rows) - 1) * var(--works-row-gap))
+        / var(--works-rows)
+    );
+}
+
+/* Projects sit on their own column with --works-skip empty columns after each:
+   home.js placeWorks() sets --project-col (1, 3, 5… with skip 1) from the grid's real
+   column count, so any count works: 5 columns → 1, 3, 5 · 3 columns → 1, 3. */
+.home-works-project {
+    grid-column: var(--project-col, auto) / span 1;
+}
+
+.home-works-project-images {
+    display: flex;
+    gap: var(--works-inner-gap);                /* TWEAK: tight, so several images read as one project */
+}
+
+.home-works-project-images .home-works-item {
+    flex: 0 1 auto;                             /* as wide as its image; several share the column */
+    min-width: 0;
 }
 
 .home-works-item {
@@ -1063,8 +1206,10 @@ a.work-rows-row:focus-visible {
 
 .home-works-item img {
     display: block;
-    width: 100%;
+    width: auto;                                /* the box is exactly the picture, so hover */
+    max-width: 100%;                            /* starts and stops on its real edges */
     height: auto;
+    max-height: var(--works-row-height);        /* never taller than a row, so all rows fit */
 }
 
 .home-works-item:focus-visible {
@@ -1096,8 +1241,10 @@ a.work-rows-row:focus-visible {
     font-size: 1.6rem;
     font-weight: 500;
     letter-spacing: -0.02em;
-    color: var(--text-color-h);
-    transform: translate(18px, -50%);
+    color: var(--works-label-color);
+    /* Difference blending: each pixel of the text becomes the opposite of what's under it.
+       White text shows black on white, white on black, and a contrasting color on images. */
+    mix-blend-mode: difference;                 /* TWEAK: blending mode of the hover title */
     opacity: 0;
     transition: opacity 0.25s ease;
 }
@@ -1108,7 +1255,7 @@ a.work-rows-row:focus-visible {
 
 .home-works-label-count {
     font-size: 0.9rem;
-    color: var(--text-color-muted);
+    color: var(--works-label-color);
 }
 
 /* Underlined text link that lightens on hover (used for "Index →") */
@@ -1477,12 +1624,19 @@ a.work-rows-row:focus-visible {
 @media (max-width: 600px) {
     .home-works-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: calc(var(--works-gap) / 2); /* TWEAK: half the gap so 2 columns still fit */
         row-gap: var(--works-gap);
     }
 
-    .home-works-empty {
-        display: none;                          /* no empty cells on a small screen */
+    /* Phones: one project per column, no empty columns, and the page simply scrolls */
+    .home-works-project {
+        grid-column: auto;
     }
+
+    .home-works-item img {
+        max-height: none;
+    }
+
 }
 
 /* Screens with no hover (phones, tablets): no preview image.

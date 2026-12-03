@@ -39,6 +39,14 @@ describe('portfolio site', () => {
                     `missing gallery file: ${file}`
                 );
             }
+
+            // Optional hand-picked images for the Home works grid
+            for (const file of project.homeImages || []) {
+                assert.ok(
+                    fs.existsSync(path.join(root, file)),
+                    `missing homeImages file: ${file}`
+                );
+            }
         }
     });
 

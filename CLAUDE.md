@@ -16,7 +16,7 @@
 Everything lives at the project root (no `/src`):
 - **Pages:** every page enters with a grain + blur fade (`body::before` and `.topbar, main` in `style.css`).
   - `index.html`: Home, played as a sequence of full-screen `.home-stage`s: intro (hero), then services, then a works grid of featured projects, with the contact CTA under the grid.
-  - `work.html`: the **Index** (nav label "Index"; the file can't be `index.html`, which is Home). A `View:` selector switches between Gallery (description, title list, preview stage, thumbnail grid) and List (rows with a preview that follows the cursor), kept in the URL as `?view=gallery|list`. The Filter works in both views.
+  - `work.html`: the **Index** (nav label "Index"; the file can't be `index.html`, which is Home). A `View:` selector switches between Gallery (description, title list, preview stage, thumbnail grid) and List (rows with a preview that follows the cursor), kept in the URL as `?view=gallery|list`. The Filter works in both views and is kept in the URL as `?service=<name>`. Its buttons are every service in `site.json`; a project joins one by listing that exact name in its `"services"` array in `projects.json`.
   - `project.html`: one template for every project (`?slug=…`), scrolling endlessly from one project into the next.
   - `about.html`, `contact.html`
   - `_redirects`: Cloudflare Pages redirects. The old `/archive.html` goes to `/work.html?view=list`.
@@ -29,9 +29,11 @@ Everything lives at the project root (no `/src`):
     - List: rows with a preview that follows the cursor.
     - Also builds the Filter and the Gallery/List view switch. Thumbnails, titles and rows are `<a>` links to the project page.
   - `home.js`: the Home sequence.
-    - Stages fade out and in through blur. Scrolling, a click, ArrowDown/Space or a swipe skips ahead.
-    - Services highlight one by one.
-    - The works grid shows every image of the `"featured": true` projects; hovering one blurs the other projects, and the title follows the cursor.
+    - The full sequence plays only on the first visit in a tab or on a refresh; otherwise Home opens on the works.
+    - Stages fade out and in through blur. Scrolling, a click, ArrowDown/Space or a swipe skips ahead. Scrolling up, ArrowUp/PageUp or a swipe down goes back a stage (on the works only from the top of the page).
+    - Services highlight one by one, with the email and phone in grey under them. Each service links to `work.html?service=<name>`.
+    - The section menu (bottom left) is a small triangle; hover, focus or a tap opens a list of the stages, and picking one jumps there, forward or back. Picking Services this way loops the highlights instead of moving on.
+    - The works grid shows one image per `"featured": true` project (its `image` thumbnail, or the paths in its optional `"homeImages"` list). Projects sit on their own column with `--works-skip` empty columns after each (`--works-columns` any count; home.js `placeWorks()` sets each one's column), and images are capped so `--works-rows` rows fit on the first screen; hovering one blurs the other projects, and the title follows the cursor.
     - With reduced motion, the stages are a plain stacked page.
   - `project.js`: the endless project scroll.
     - Each project is an `<article class="project">` with its main media, description, optional `gallery`, and a small Contact button at the end.

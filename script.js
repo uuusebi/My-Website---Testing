@@ -189,24 +189,36 @@ function servicesOf(el) {
 }
 
 function applyFilter(service) {
+    // An unknown name (an old link, a typo in the URL) falls back to All
+    if (![...workFilter.querySelectorAll('button')].some((b) => b.dataset.service === service)) service = '';
+
     // Underline the chosen filter
     workFilter.querySelectorAll('button').forEach((button) => {
         button.classList.toggle('active', button.dataset.service === service);
     });
 
     // Fade out (and disable) everything that doesn't offer this service. "" means All.
+    let matches = 0;
     document.querySelectorAll('.work [data-services]').forEach((el) => {
-        el.classList.toggle('dimmed', service !== '' && !servicesOf(el).includes(service));
+        const hide = service !== '' && !servicesOf(el).includes(service);
+        el.classList.toggle('dimmed', hide);
+        if (!hide) matches++;
     });
+
+    // No project has this service yet: say so instead of leaving a page of dimmed work
+    document.getElementById('work-filter-empty').hidden = matches > 0;
+
+    // Keep the filter in the URL (?service=Graphic%20Design), so Home can link to it
+    const url = new URL(location.href);
+    if (service) url.searchParams.set('service', service);
+    else url.searchParams.delete('service');
+    history.replaceState(null, '', url);
 }
 
-function buildFilter(works, serviceNames) {
-    // Only show a service once at least one project uses it, so no button leads to an empty page
-    const used = serviceNames.filter((service) =>
-        works.some((work) => (work.services || []).includes(service))
-    );
-
-    ['', ...used].forEach((service) => {
+function buildFilter(serviceNames) {
+    // Every service in site.json gets a button, even before a project is tagged with it,
+    // so each service on Home always has a filter to land on
+    ['', ...serviceNames].forEach((service) => {
         const item = document.createElement('li');
         const button = document.createElement('button');
         button.type = 'button';
@@ -217,7 +229,8 @@ function buildFilter(works, serviceNames) {
         workFilter.appendChild(item);
     });
 
-    applyFilter('');                                                 // start with All selected
+    // Start with the service from the URL (a click on Home), or All
+    applyFilter(new URLSearchParams(location.search).get('service') || '');
 }
 
 // The service names, in the order they're listed in site.json.
@@ -350,7 +363,7 @@ async function loadProjects() {
             });
         });
 
-        buildFilter(works, await loadServiceNames(works));
+        buildFilter(await loadServiceNames(works));
 
         // Start with the first project on the stage, so the page isn't empty before any hover
         const first = works.find((work) => work.image);
